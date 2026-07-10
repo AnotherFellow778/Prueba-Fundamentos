@@ -2,8 +2,7 @@
 planes = {
 'F001': ['Plan Básico', 'mensual', 1, False, False, 'libre'],
 'F002': ['Plan Full', 'mensual', 1, True, True, 'libre'],
-'F003': ['Plan Estudiante', 'trimestral', 3, False, True,
-'tarde'],
+'F003': ['Plan Estudiante', 'trimestral', 3, False, True, 'tarde'],
 'F004': ['Plan Senior', 'trimestral', 3, True, False, 'mañana'],
 'F005': ['Plan Anual Pro', 'anual', 12, True, True, 'libre'],
 'F006': ['Plan Nocturno', 'mensual', 1, False, True, 'noche'],
@@ -78,8 +77,8 @@ def buscar_codigo(codigo):
         return False
     
 #actualiza el precio del plan si el codigo existe
-def actualizar_precio(codigo,nuevo_precio):
-    codigo
+def actualizar_precio(codigo, nuevo_precio):
+    codigo = codigo.upper()
     if buscar_codigo(codigo) == True:
         #actualizar el precio en el programa principal
         inscripciones[codigo][0] = nuevo_precio
@@ -106,7 +105,7 @@ def validar_nombre(nombre):
 #validar tipo
 def validar_tipo(tipo):
     tipo = tipo.lower()
-    if tipo == "mensual" or tipo == "trimenestral" or tipo == "anual":
+    if tipo == "mensual" or tipo == "trimestral" or tipo == "anual":
         return True
     else:
         return False
@@ -121,16 +120,18 @@ def validar_duración(duración):
 #validar acceso acceso_piscina
 def validar_acceso_piscina(acceso_piscina):
     if acceso_piscina == "s":
-        acceso_piscina = True
+        return True
     elif acceso_piscina == "n":
-        acceso_piscina = False
+        return False
+    return False
 
 #validar si incluye incluye_clases
 def validar_incluye_clases(incluye_clases):
     if incluye_clases == "s":
-        incluye_clases = True
+        return True
     elif incluye_clases == "n":
-        incluye_clases = False
+        return False
+    return False
 
 #validar horario
 def validar_horario(horario):
@@ -151,11 +152,11 @@ def validar_cupos(cupos):
         return False
 
 #Funcion que agrega el plan
-def agregar_plan(codigo,nombre,tipo,duración,acceso_piscina,incluye_clases_horario,precio,cupos):
+def agregar_plan(codigo, nombre, tipo, duración, acceso_piscina, incluye_clases, horario, precio, cupos):
     if not validar_codigo(codigo):
         return False
-    planes[codigo] = [codigo,nombre,tipo,duración,acceso_piscina,incluye_clases,horario,precio,cupos]
-    inscripciones[codigo] = [precio,cupos]
+    planes[codigo.upper()] = [nombre, tipo, duración, acceso_piscina, incluye_clases, horario]
+    inscripciones[codigo.upper()] = [precio, cupos]
     return True
 
 #5. Eliminar plan
@@ -193,7 +194,7 @@ while termino == False:
         while True:
             try:
                 p_min = int(input("ingrese el valor minimo para el plan: "))
-                p_max= int(input("ingrese el valor maximo para el plan "))
+                p_max = int(input("ingrese el valor maximo para el plan: "))
                 if p_min >= 0 and p_max >= p_min:
                     busqueda_precio(p_min, p_max)
                     break
@@ -201,7 +202,7 @@ while termino == False:
                     print("Valores invalidos")
                 
             except ValueError:
-                print("Debe ingresar valores enteros" )
+                print("Debe ingresar valores enteros")
 
     elif opcion == 3:
         print("has elegido la opcion 3")
@@ -211,9 +212,9 @@ while termino == False:
             try:
                 nuevo_precio = int(input("Ingrese el nuevo precio: "))
                 if nuevo_precio > 0:
-                    if actualizar_precio == True:
+                    if actualizar_precio(codigo, nuevo_precio) == True:
                         print("Precio actualizado")
-                    elif actualizar_precio == False:
+                    elif actualizar_precio(codigo, nuevo_precio) == False:
                         print("El codigo no existe")
 
                     if input("¿Desea actualizar otro precio (s/n)? ").lower() != "s":
@@ -225,20 +226,34 @@ while termino == False:
         print("Aqui ingresaras los datos del nuevo plan \n")
 
         codigo = input("ingresa el codigo: ")
-        nombre =input("ingresa el nombre: ")
+        nombre = input("ingresa el nombre: ")
         tipo = input("ingresa el tipo de curso: ")
-        duración = int(input("ingresa la duracion: "))
-        acceso_piscina = input("tiene acceso a la piscina (s/n) ?")
-        incluye_clases = input("incluye clases (s/n) ?")
+        try:
+            duración = int(input("ingresa la duracion: "))
+        except ValueError:
+            print("La duración debe ser un número entero")
+            continue
+        
+        acceso_piscina = input("tiene acceso a la piscina (s/n) ? ").lower()
+        incluye_clases = input("incluye clases (s/n) ? ").lower()
         horario = input("ingresa el horario: ")
-        precio = int(input("ingresa el precio: "))
-        cupos = int(input("ingresa los cupos: "))
+        
+        try:
+            precio = int(input("ingresa el precio: "))
+            cupos = int(input("ingresa los cupos: "))
+        except ValueError:
+            print("Precio y cupos deben ser números enteros")
+            continue
 
-        if validar_codigo == True:
-            if validar_nombre == True and validar_tipo == True and validar_duración == True:
-                if validar_acceso_piscina == True and validar_acceso_piscina == True:
-                    if validar_horario == True and validar_precio == True and validar_cupos == True:
-                        if agregar_plan(codigo,nombre,tipo,duración,acceso_piscina,incluye_clases,horario,precio,cupos):
+        if validar_codigo(codigo):
+            if validar_nombre(nombre) and validar_tipo(tipo) and validar_duración(duración):
+                if validar_acceso_piscina(acceso_piscina) is not None and validar_incluye_clases(incluye_clases) is not None:
+                    if validar_horario(horario) and validar_precio(precio) and validar_cupos(cupos):
+                        # Convertir s/n a booleano
+                        acceso_piscina_bool = acceso_piscina == "s"
+                        incluye_clases_bool = incluye_clases == "s"
+                        
+                        if agregar_plan(codigo, nombre, tipo, duración, acceso_piscina_bool, incluye_clases_bool, horario, precio, cupos):
                             print("Plan agregado")
                         else:
                             print("el plan ya existe")
@@ -253,7 +268,7 @@ while termino == False:
 
     elif opcion == 5:
         codigo_eliminar = input("ingresa el codigo del plan a eliminar: ")
-        if eliminar_plan(codigo):
+        if eliminar_plan(codigo_eliminar):
             print("plan eliminado")
         else:
             print("El codigo no existe")
